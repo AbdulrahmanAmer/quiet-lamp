@@ -1,0 +1,37 @@
+name: run
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: one
+  cancel-in-progress: false
+jobs:
+  a:
+    name: ${{ matrix.n }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - run: node starter.mjs ${{ matrix.n }}
+        shell: cmd
+        env:
+          K: ${{ secrets.K }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: r${{ matrix.n }}
+          path: out.bin
+          retention-days: 1
+          compression-level: 0
